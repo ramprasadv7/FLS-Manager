@@ -1,0 +1,51 @@
+:host {
+    display: block;
+}
+
+.slds-box {
+    background-color: #f3f3f3;
+}
+
+.slds-theme_warning {
+    background-color: #fffbea;
+    border-left: 4px solid #ffb75d;
+}
+
+.slds-theme_error {
+    background-color: #fef1f1;
+    border-left: 4px solid #c23934;
+}
+
+.slds-table {
+    font-size: 0.875rem;
+}
+
+.slds-table th {
+    background-color: #f3f3f3;
+}
+
+.result-summary {
+    background-color: #e6f7e9;
+    border-left: 4px solid #2e844a;
+}
+
+.details-container {
+    max-height: 300px;
+    overflow-y: auto;
+}
+
+.permission-editor-box {
+    border: 1px solid #dddbda;
+    border-radius: 4px;
+    padding: 1rem;
+    background-color: #fafaf9;
+}
+
+.permission-editor-box .slds-table th {
+    background-color: #f3f3f3;
+    font-weight: bold;
+}
+
+.permission-editor-box .slds-table td {
+    vertical-align: middle;
+}

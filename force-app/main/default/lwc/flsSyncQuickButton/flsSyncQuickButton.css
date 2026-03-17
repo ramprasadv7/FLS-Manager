@@ -1,0 +1,23 @@
+:host {
+  display: block;
+}
+
+.error-list {
+  max-height: 200px;
+  overflow-y: auto;
+  padding-left: 1rem;
+}
+
+.details-container {
+  max-height: 300px;
+  overflow-y: auto;
+  border: 1px solid #dddbda;
+  border-radius: 0.25rem;
+  padding: 0.5rem;
+  background-color: #fafaf9;
+}
+
+.details-list {
+  padding-left: 1rem;
+  margin: 0;
+}

@@ -1,0 +1,245 @@
+<template>
+    <lightning-card title="FLS Manager" icon-name="custom:custom57">
+        <div class="slds-p-horizontal_medium slds-p-bottom_medium">
+
+            <div class="slds-m-bottom_medium">
+                <lightning-button
+                    label={mappingsButtonLabel}
+                    variant="base"
+                    onclick={toggleMappings}
+                    class="slds-m-bottom_small"
+                ></lightning-button>
+
+                <template lwc:if={showMappings}>
+                    <div class="slds-box slds-m-top_small">
+                        <p class="slds-text-title_caps slds-m-bottom_x-small">Profile to Permission Set Mappings</p>
+                        <template lwc:if={hasMappings}>
+                            <table class="slds-table slds-table_cell-buffer slds-table_bordered">
+                                <thead>
+                                    <tr class="slds-line-height_reset">
+                                        <th scope="col">
+                                            <div class="slds-truncate">Profile</div>
+                                        </th>
+                                        <th scope="col">
+                                            <div class="slds-truncate">Permission Set</div>
+                                        </th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <template for:each={mappings} for:item="mapping">
+                                        <tr key={mapping.profile}>
+                                            <td>
+                                                <div class="slds-truncate">{mapping.profile}</div>
+                                            </td>
+                                            <td>
+                                                <div class="slds-truncate">{mapping.permissionSet}</div>
+                                            </td>
+                                        </tr>
+                                    </template>
+                                </tbody>
+                            </table>
+                        </template>
+                        <template lwc:else>
+                            <p class="slds-text-color_error">
+                                No mappings found. Please create records in Profile_PermissionSet_Mapping__mdt.
+                            </p>
+                        </template>
+                    </div>
+                </template>
+            </div>
+
+            <lightning-radio-group
+                name="syncMode"
+                label="Sync Mode"
+                options={syncModeOptions}
+                value={syncMode}
+                type="button"
+                onchange={handleSyncModeChange}
+                class="slds-m-bottom_small"
+            ></lightning-radio-group>
+
+            <div class="slds-text-color_weak slds-m-bottom_medium">
+                <p>{syncModeHelpText}</p>
+            </div>
+
+            <template lwc:if={isEditMode}>
+                <div class="slds-grid slds-gutters slds-m-bottom_medium">
+                    <div class="slds-col slds-size_1-of-3">
+                        <lightning-input
+                            type="text"
+                            label="Field API Name (e.g., Account.FieldName__c)"
+                            placeholder="Account.FieldName__c"
+                            value={editFieldName}
+                            onchange={handleEditFieldChange}>
+                        </lightning-input>
+                        <lightning-button
+                            variant="brand"
+                            label="Retrieve Permissions"
+                            onclick={handleRetrievePermissions}
+                            disabled={isRetrieveDisabled}
+                            class="slds-m-top_small">
+                        </lightning-button>
+                    </div>
+                    <div class="slds-col slds-size_2-of-3">
+                        <template lwc:if={hasPermissions}>
+                            <div class="permission-editor-box">
+                                <h3 class="slds-text-heading_small slds-m-bottom_small">Permissions for: {editFieldName}</h3>
+                                <table class="slds-table slds-table_cell-buffer slds-table_bordered slds-table_fixed-layout">
+                                    <thead>
+                                        <tr>
+                                            <th scope="col">Permission Set</th>
+                                            <th scope="col" style="width: 80px;">
+                                                <div class="slds-truncate">Read</div>
+                                                <lightning-input
+                                                    type="checkbox"
+                                                    checked={allReadChecked}
+                                                    data-field="read"
+                                                    onchange={handleSelectAll}>
+                                                </lightning-input>
+                                            </th>
+                                            <th scope="col" style="width: 80px;">
+                                                <div class="slds-truncate">Edit</div>
+                                                <lightning-input
+                                                    type="checkbox"
+                                                    checked={allEditChecked}
+                                                    data-field="edit"
+                                                    onchange={handleSelectAll}>
+                                                </lightning-input>
+                                            </th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <template for:each={permissions} for:item="perm">
+                                            <tr key={perm.permissionSetName}>
+                                                <td>
+                                                    <a href={perm.permissionSetUrl} target="_blank" class="slds-truncate">
+                                                        {perm.permissionSetName}
+                                                    </a>
+                                                </td>
+                                                <td>
+                                                    <lightning-input
+                                                        type="checkbox"
+                                                        checked={perm.canRead}
+                                                        data-id={perm.permissionSetName}
+                                                        data-field="read"
+                                                        onchange={handlePermissionChange}>
+                                                    </lightning-input>
+                                                </td>
+                                                <td>
+                                                    <lightning-input
+                                                        type="checkbox"
+                                                        checked={perm.canEdit}
+                                                        data-id={perm.permissionSetName}
+                                                        data-field="edit"
+                                                        onchange={handlePermissionChange}>
+                                                    </lightning-input>
+                                                </td>
+                                            </tr>
+                                        </template>
+                                    </tbody>
+                                </table>
+                                <lightning-button
+                                    variant="brand"
+                                    label="Save Permissions"
+                                    onclick={handleSavePermissions}
+                                    disabled={isSaveDisabled}
+                                    class="slds-m-top_small">
+                                </lightning-button>
+                            </div>
+                        </template>
+                        <template lwc:else>
+                            <template lwc:if={permissionsRetrieved}>
+                                <div class="slds-text-align_center slds-m-top_medium">
+                                    <p class="slds-text-color_weak">No permissions found for this field</p>
+                                </div>
+                            </template>
+                        </template>
+                    </div>
+                </div>
+            </template>
+
+            <template lwc:if={isSpecificMode}>
+                <lightning-textarea
+                    label="Field API Names"
+                    placeholder="Enter field API names (one per line or comma-separated). Example: Account.My_Field__c"
+                    value={fieldNames}
+                    onchange={handleFieldNamesChange}
+                    class="slds-m-bottom_medium"
+                ></lightning-textarea>
+            </template>
+
+            <template lwc:if={isObjectMode}>
+                <lightning-combobox
+                    label="Select Object"
+                    placeholder="Choose an object..."
+                    options={objectOptions}
+                    value={selectedObject}
+                    onchange={handleObjectChange}
+                    class="slds-m-bottom_medium"
+                ></lightning-combobox>
+            </template>
+
+            <template lwc:if={isAllMode}>
+                <div class="slds-box slds-box_x-small slds-theme_warning slds-m-bottom_medium">
+                    <p>
+                        <strong>Warning:</strong> This will sync ALL fields that have FLS differences between
+                        profiles and their mapped permission sets. This may take a while for large orgs.
+                    </p>
+                </div>
+            </template>
+
+            <template lwc:if={isNotEditMode}>
+                <lightning-button
+                    variant="brand"
+                    label="Sync FLS"
+                    onclick={handleSync}
+                    disabled={isSyncDisabled}
+                    class="slds-m-bottom_medium"
+                ></lightning-button>
+            </template>
+
+            <template lwc:if={isLoading}>
+                <div class="slds-m-top_medium">
+                    <lightning-spinner alternative-text="Syncing..." size="medium"></lightning-spinner>
+                    <p class="slds-text-align_center slds-m-top_small">Syncing FLS... Please wait.</p>
+                </div>
+            </template>
+
+            <template lwc:if={showResults}>
+                <div class="slds-m-top_medium">
+                    <div class="slds-box">
+                        <p class="slds-text-heading_small slds-m-bottom_small">Sync Results</p>
+
+                        <div class="slds-box slds-m-bottom_small result-summary">
+                            <p class="slds-text-heading_small">{resultSummary}</p>
+                        </div>
+
+                        <template lwc:if={hasErrors}>
+                            <div class="slds-box slds-theme_error slds-m-bottom_small">
+                                <p class="slds-text-title_caps slds-m-bottom_x-small">Errors</p>
+                                <ul class="slds-list_dotted">
+                                    <template for:each={result.errors} for:item="errorItem">
+                                        <li key={errorItem}>{errorItem}</li>
+                                    </template>
+                                </ul>
+                            </div>
+                        </template>
+
+                        <template lwc:if={hasDetails}>
+                            <div class="slds-box">
+                                <p class="slds-text-title_caps slds-m-bottom_x-small">Details</p>
+                                <div class="details-container">
+                                    <ul class="slds-list_dotted">
+                                        <template for:each={result.details} for:item="detailItem">
+                                            <li key={detailItem}>{detailItem}</li>
+                                        </template>
+                                    </ul>
+                                </div>
+                            </div>
+                        </template>
+                    </div>
+                </div>
+            </template>
+        </div>
+    </lightning-card>
+</template>

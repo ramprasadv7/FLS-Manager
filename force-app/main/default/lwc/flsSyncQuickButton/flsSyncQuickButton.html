@@ -1,0 +1,127 @@
+<template>
+  <lightning-card title="FLS Sync" icon-name="standard:record">
+    <div class="slds-p-around_medium">
+      <lightning-input
+        type="text"
+        label="Object API Name"
+        placeholder="e.g. Account, Contact, Opportunity"
+        value={objectName}
+        onchange={handleObjectChange}
+        required
+        message-when-value-missing="Please enter an Object API Name"
+      >
+      </lightning-input>
+
+      <div class="slds-m-top_small">
+        <lightning-input
+          type="checkbox"
+          label="Run Asynchronously (for large objects)"
+          checked={useAsync}
+          onchange={handleAsyncChange}
+        >
+        </lightning-input>
+      </div>
+
+      <div class="slds-m-top_medium">
+        <lightning-button
+          variant="brand"
+          label="Sync FLS for Object"
+          onclick={handleClick}
+          disabled={isDisabled}
+          class="slds-m-right_small"
+        >
+        </lightning-button>
+        <lightning-button
+          variant="neutral"
+          label="Clear"
+          onclick={handleClear}
+          disabled={isLoading}
+        >
+        </lightning-button>
+      </div>
+
+      <template if:true={isLoading}>
+        <div class="slds-m-top_medium">
+          <lightning-spinner alternative-text="Syncing FLS..." size="small">
+          </lightning-spinner>
+          <p class="slds-text-align_center slds-m-top_small">
+            Syncing FLS for {objectName}...
+          </p>
+        </div>
+      </template>
+
+      <template if:true={showResults}>
+        <div class="slds-m-top_medium">
+          <lightning-card title="Sync Results">
+            <div class="slds-p-around_small">
+              <dl class="slds-dl_horizontal">
+                <dt class="slds-dl_horizontal__label">
+                  <p class="slds-truncate">Fields Processed:</p>
+                </dt>
+                <dd class="slds-dl_horizontal__detail">
+                  <p>{syncResult.fieldsProcessed}</p>
+                </dd>
+                <dt class="slds-dl_horizontal__label">
+                  <p class="slds-truncate">FLS Added:</p>
+                </dt>
+                <dd class="slds-dl_horizontal__detail">
+                  <p class="slds-text-color_success">{syncResult.flsAdded}</p>
+                </dd>
+                <dt class="slds-dl_horizontal__label">
+                  <p class="slds-truncate">FLS Updated:</p>
+                </dt>
+                <dd class="slds-dl_horizontal__detail">
+                  <p class="slds-text-color_default">{syncResult.flsUpdated}</p>
+                </dd>
+                <dt class="slds-dl_horizontal__label">
+                  <p class="slds-truncate">FLS Removed:</p>
+                </dt>
+                <dd class="slds-dl_horizontal__detail">
+                  <p class="slds-text-color_error">{syncResult.flsRemoved}</p>
+                </dd>
+                <dt class="slds-dl_horizontal__label">
+                  <p class="slds-truncate">Skipped:</p>
+                </dt>
+                <dd class="slds-dl_horizontal__detail">
+                  <p>{syncResult.skipped}</p>
+                </dd>
+              </dl>
+
+              <template if:true={hasErrors}>
+                <div class="slds-m-top_medium">
+                  <h3
+                    class="slds-text-heading_small slds-text-color_error slds-m-bottom_x-small"
+                  >
+                    Errors ({errorList.length})
+                  </h3>
+                  <ul class="slds-list_dotted error-list">
+                    <template for:each={errorList} for:item="error">
+                      <li key={error} class="slds-text-color_error">{error}</li>
+                    </template>
+                  </ul>
+                </div>
+              </template>
+
+              <template if:true={hasDetails}>
+                <div class="slds-m-top_medium">
+                  <h3 class="slds-text-heading_small slds-m-bottom_x-small">
+                    Details ({detailsList.length})
+                  </h3>
+                  <div class="details-container">
+                    <ul class="slds-list_dotted details-list">
+                      <template for:each={detailsList} for:item="detail">
+                        <li key={detail} class="slds-text-body_small">
+                          {detail}
+                        </li>
+                      </template>
+                    </ul>
+                  </div>
+                </div>
+              </template>
+            </div>
+          </lightning-card>
+        </div>
+      </template>
+    </div>
+  </lightning-card>
+</template>
